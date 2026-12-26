@@ -1,0 +1,15 @@
+# macOS / iPadOS
+.DS_Store
+__MACOSX/
+
+# Swift / Xcode / SwiftPM generated artifacts
+.build/
+.swiftpm/xcode/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.moved-aside
+
+# Temporary files
+*.tmp
+*.log
