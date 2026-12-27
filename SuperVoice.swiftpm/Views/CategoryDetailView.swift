@@ -53,21 +53,27 @@ struct CategoryDetailView: View {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                                     .fill(Color.white.opacity(0.24))
-                                    .frame(width: 82, height: 82)
-                                SVIllustrationView(kind: category.illustration, size: 68)
+                                    .frame(width: 84, height: 84)
+                                CardArtworkView(
+                                    illustration: category.illustration,
+                                    imageAssetName: category.imageAssetName,
+                                    localPhotoFilename: nil,
+                                    size: 80,
+                                    cornerRadius: 20
+                                )
                             }
 
                             VStack(alignment: .leading, spacing: 5) {
                                 Text(category.displayTitle(for: language))
-                                    .font(.system(size: 28 * store.settings.textScale.shortFactor, weight: .heavy, design: .rounded))
+                                    .font(.system(size: store.settings.textScale.scaled(28), weight: .heavy, design: .rounded))
                                     .foregroundStyle(Color.white)
 
                                 Text(category.displaySubtitle(for: language))
-                                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                                    .font(.system(size: store.settings.textScale.scaled(15), weight: .medium, design: .rounded))
                                     .foregroundStyle(Color.white.opacity(0.92))
 
-                                Text("\(filteredCards.count) \(language == .tamil ? "அட்டைகள்" : "cards ready to speak")")
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                Text("\(filteredCards.count) \(language.isTamil ? "அட்டைகள்" : "cards ready to speak")")
+                                    .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .bold, design: .rounded))
                                     .foregroundStyle(Color.white)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
@@ -89,10 +95,10 @@ struct CategoryDetailView: View {
                             Image(systemName: "magnifyingglass")
                                 .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                             TextField(
-                                language == .tamil ? "வாக்கியம் தேடுக..." : "Search phrases in English or Tamil...",
+                                language.isTamil ? "வாக்கியம் தேடுக..." : "Search phrases in English or Tamil...",
                                 text: $searchText
                             )
-                            .font(.system(size: 15, weight: .medium, design: .rounded))
+                            .font(.system(size: store.settings.textScale.scaled(15), weight: .medium, design: .rounded))
                             .textInputAutocapitalization(.never)
                             .disableAutocorrection(true)
 
@@ -115,23 +121,34 @@ struct CategoryDetailView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(SVTheme.subtleBorder(for: colorScheme), lineWidth: 1))
                         )
 
-                        // Optional Tamil voice hint notice
-                        if language == .tamil && !speech.hasTamilVoice {
-                            TamilVoiceNoticeCard()
+                        // Optional unavailable voice notice
+                        if !speech.hasVoice(for: language) {
+                            VoiceUnavailableNoticeCard(language: language)
+                        } else if !language.hasBuiltInCardTranslations {
+                            HStack(spacing: 10) {
+                                Image(systemName: "info.circle.fill")
+                                    .foregroundStyle(SVTheme.brandIndigo)
+                                Text("Built-in cards are shown in English. Use Type & Speak or custom cards for \(language.englishName).")
+                                    .font(.system(size: store.settings.textScale.scaled(12), weight: .medium, design: .rounded))
+                                    .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SVTheme.brandIndigo.opacity(0.10)))
                         }
 
                         // Cards grid or empty search state
                         if filteredCards.isEmpty {
                             VStack(spacing: 12) {
                                 SVIllustrationView(kind: .sparkle, size: 70)
-                                Text(language == .tamil ? "பொருத்தமான அட்டை இல்லை" : "No matching cards found")
-                                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                                Text(language.isTamil ? "பொருத்தமான அட்டை இல்லை" : "No matching cards found")
+                                    .font(.system(size: store.settings.textScale.scaled(18), weight: .bold, design: .rounded))
                                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                                 Button {
                                     showAddSheet = true
                                 } label: {
-                                    Label(language == .tamil ? "புதிய அட்டை சேர்க்க" : "Create a Custom Card", systemImage: "plus.circle.fill")
-                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    Label(language.isTamil ? "புதிய அட்டை சேர்க்க" : "Create a Custom Card", systemImage: "plus.circle.fill")
+                                        .font(.system(size: store.settings.textScale.chromeScaled(14), weight: .bold, design: .rounded))
                                         .foregroundStyle(Color.white)
                                         .padding(.horizontal, 18)
                                         .padding(.vertical, 12)
@@ -148,7 +165,7 @@ struct CategoryDetailView: View {
                                         card: card,
                                         onEdit: card.isCustom ? { editingCard = card } : nil,
                                         onAddedToSentence: {
-                                            showAddedToast(language == .tamil ? "வாக்கியத்தில் சேர்க்கப்பட்டது" : "Added to Sentence Builder")
+                                            showAddedToast(language.isTamil ? "வாக்கியத்தில் சேர்க்கப்பட்டது" : "Added to Sentence Builder")
                                         }
                                     )
                                 }
@@ -168,12 +185,12 @@ struct CategoryDetailView: View {
                         Image(systemName: "text.badge.plus")
                             .foregroundStyle(SVTheme.brandIndigo)
                         Text(addedToastText)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .font(.system(size: store.settings.textScale.chromeScaled(13), weight: .bold, design: .rounded))
                             .foregroundStyle(SVTheme.primaryText(for: colorScheme))
-                        Button(language == .tamil ? "திற" : "Open") {
+                        Button(language.isTamil ? "திற" : "Open") {
                             onJumpToBuilder()
                         }
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.system(size: store.settings.textScale.chromeScaled(13), weight: .heavy, design: .rounded))
                         .foregroundStyle(SVTheme.brandIndigo)
                     }
                     .padding(.horizontal, 16)
@@ -197,7 +214,7 @@ struct CategoryDetailView: View {
                     SVHaptics.soft()
                     showAddSheet = true
                 } label: {
-                    Label(language == .tamil ? "சேர்" : "Add Card", systemImage: "plus.circle.fill")
+                    Label(language.isTamil ? "சேர்" : "Add Card", systemImage: "plus.circle.fill")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                 }
             }
@@ -229,38 +246,5 @@ struct CategoryDetailView: View {
                 }
             }
         }
-    }
-}
-
-// MARK: Friendly Tamil Voice Availability Card
-struct TamilVoiceNoticeCard: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "info.circle.fill")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(SVTheme.warningAmber)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Tamil Voice Not Installed Yet")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundStyle(SVTheme.primaryText(for: colorScheme))
-                Text("To hear natural Tamil speech offline, open iPad Settings → Accessibility → Spoken Content → Voices → Tamil and download a voice.")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(SVTheme.warningAmber.opacity(colorScheme == .dark ? 0.16 : 0.12))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(SVTheme.warningAmber.opacity(0.35), lineWidth: 1)
-                )
-        )
     }
 }

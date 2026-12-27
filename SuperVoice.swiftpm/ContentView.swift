@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MARK: - Root Application Shell
-// Connects all 4 main areas: Home, Sentence Builder, Custom & Favourites, and Settings.
+// Connects all 5 main areas: Home, Sentence Builder, Type & Speak, My Cards, and Settings.
 // Keeps the Speaking Banner and Emergency Help sheet accessible everywhere.
 
 struct ContentView: View {
@@ -23,21 +23,20 @@ struct ContentView: View {
                 case .home:
                     HomeView(
                         onOpenEmergency: { showEmergencySheet = true },
-                        onJumpToBuilder: {
-                            withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
-                                selectedTab = .builder
-                            }
-                        },
-                        onJumpToCustom: {
-                            withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
-                                selectedTab = .custom
-                            }
-                        }
+                        onJumpToBuilder: { switchTab(.builder) },
+                        onJumpToTypeSpeak: { switchTab(.typeSpeak) },
+                        onJumpToCustom: { switchTab(.custom) }
                     )
 
                 case .builder:
                     SentenceBuilderView(
                         onOpenEmergency: { showEmergencySheet = true }
+                    )
+
+                case .typeSpeak:
+                    TypeAndSpeakView(
+                        onOpenEmergency: { showEmergencySheet = true },
+                        onOpenSettings: { switchTab(.settings) }
                     )
 
                 case .custom:
@@ -67,47 +66,44 @@ struct ContentView: View {
                 .environmentObject(store)
                 .environmentObject(speech)
         }
-        .onChange(of: store.settings.language) { newLanguage in
-            speech.preferredLanguage = newLanguage
-        }
-        .onChange(of: store.settings.speechRate) { newRate in
-            speech.speechRate = newRate
-        }
-        .onChange(of: store.settings.selectedEnglishVoiceID) { newID in
-            speech.selectedEnglishVoiceID = newID
-        }
-        .onChange(of: store.settings.selectedTamilVoiceID) { newID in
-            speech.selectedTamilVoiceID = newID
+        .onChange(of: store.settings) { newSettings in
+            speech.syncFromSettings(newSettings)
         }
         .onAppear {
             speech.syncFromSettings(store.settings)
         }
     }
 
-    // MARK: - Frosted Bottom Navigation Dock
+    private func switchTab(_ tab: SVTab) {
+        withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+            selectedTab = tab
+        }
+    }
+
+    // MARK: - Frosted Bottom Navigation Dock (5 Touch-Friendly Tabs)
     private var floatingDock: some View {
-        GeometryReader { geo in
-            let showAllLabels = geo.size.width >= 560
+        let scale = store.settings.textScale
+
+        return GeometryReader { geo in
+            let showAllLabels = geo.size.width >= 680
 
             HStack {
                 Spacer(minLength: 0)
 
-                HStack(spacing: 6) {
+                HStack(spacing: showAllLabels ? 6 : 4) {
                     ForEach(SVTab.allCases) { tab in
                         let isSelected = selectedTab == tab
                         Button {
                             SVHaptics.soft()
-                            withAnimation(.spring(response: 0.30, dampingFraction: 0.74)) {
-                                selectedTab = tab
-                            }
+                            switchTab(tab)
                         } label: {
-                            HStack(spacing: 7) {
+                            HStack(spacing: 6) {
                                 Image(systemName: tab.iconName)
                                     .font(.system(size: 16, weight: .bold))
 
                                 if isSelected || showAllLabels {
                                     Text(tab.title(for: store.settings.language))
-                                        .font(.system(size: 13 * store.settings.textScale.shortFactor, weight: .bold, design: .rounded))
+                                        .font(.system(size: scale.chromeScaled(12), weight: .bold, design: .rounded))
                                         .lineLimit(1)
                                 }
 
@@ -121,9 +117,9 @@ struct ContentView: View {
                                 }
                             }
                             .foregroundStyle(isSelected ? Color.white : SVTheme.secondaryText(for: colorScheme))
-                            .padding(.horizontal, isSelected ? 18 : 14)
+                            .padding(.horizontal, isSelected ? 15 : (showAllLabels ? 12 : 11))
                             .padding(.vertical, 12)
-                            .frame(minHeight: 46)
+                            .frame(minWidth: 44, minHeight: 46)
                             .background {
                                 if isSelected {
                                     Capsule()
@@ -137,7 +133,7 @@ struct ContentView: View {
                         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                     }
                 }
-                .padding(7)
+                .padding(6)
                 .background(
                     Capsule()
                         .fill(.ultraThinMaterial)
@@ -158,7 +154,7 @@ struct ContentView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 10)
         }
         .frame(height: 66)
         .padding(.bottom, 10)
@@ -168,6 +164,7 @@ struct ContentView: View {
 enum SVTab: String, CaseIterable, Identifiable {
     case home
     case builder
+    case typeSpeak
     case custom
     case settings
 
@@ -177,6 +174,7 @@ enum SVTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "square.grid.2x2.fill"
         case .builder: return "text.bubble.fill"
+        case .typeSpeak: return "keyboard.fill"
         case .custom: return "plus.square.on.square.fill"
         case .settings: return "slider.horizontal.3"
         }
@@ -185,18 +183,20 @@ enum SVTab: String, CaseIterable, Identifiable {
     func title(for language: SVLanguage) -> String {
         switch self {
         case .home:
-            return language == .tamil ? "முகப்பு" : "Home"
+            return language.isTamil ? "முகப்பு" : "Home"
         case .builder:
-            return language == .tamil ? "வாக்கியம்" : "Sentence"
+            return language.isTamil ? "வாக்கியம்" : "Sentence"
+        case .typeSpeak:
+            return language.isTamil ? "தட்டச்சு" : "Type & Speak"
         case .custom:
-            return language == .tamil ? "சுய அட்டை" : "My Cards"
+            return language.isTamil ? "சுய அட்டை" : "My Cards"
         case .settings:
-            return language == .tamil ? "அமைப்பு" : "Settings"
+            return language.isTamil ? "அமைப்பு" : "Settings"
         }
     }
 
     func accessibilityLabel(for language: SVLanguage) -> String {
-        title(for: language) + (language == .tamil ? " தாவல்" : " tab")
+        title(for: language) + (language.isTamil ? " தாவல்" : " tab")
     }
 }
 

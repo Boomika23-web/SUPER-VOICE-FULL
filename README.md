@@ -1,22 +1,22 @@
 # SUPER VOICE
 
-**An Intelligent, Offline-First Picture-Based Communication (AAC) App for Apple Swift Playgrounds**
+**An Offline-First Picture-Based Communication (AAC) App for Apple Swift Playgrounds**
 
-SUPER VOICE helps people with speech difficulties communicate everyday needs quickly, clearly, and independently using custom vector illustrations, bilingual English & Tamil text, sentence building, and native Apple text-to-speech (`AVSpeechSynthesizer`).
+SUPER VOICE helps people with speech difficulties communicate everyday needs clearly, respectfully, and independently using communication cards, realistic offline photos, worldwide Apple system voices, sentence building, and custom **Type & Speak** text-to-speech (`AVSpeechSynthesizer`).
 
 ---
 
 ## Key Features
 
-- **Premium Responsive Home Screen** — Clean iPad & iPhone layout with custom vector branding, Light & Dark Mode, quick-access phrases, saved favourites, recently spoken history, and a prominent Emergency Help button.
-- **8 Illustrated Communication Categories** — *Water*, *Food*, *Restroom*, *Help*, *Pain*, *Emotions*, *Rest*, and *Daily Needs* — each with custom multi-layered SwiftUI vector artwork (no emojis, razor-sharp at any Retina scale).
-- **48 Built-in Bilingual Phrases** — Practical everyday communication cards in **English** and **Tamil Unicode** (6 per category) with search, favourites, and one-tap speech.
-- **Native Text-to-Speech (`AVSpeechSynthesizer`)** — Speak, replay, stop, live animated speech indicator, adjustable speed (`Slow`, `Clear`, `Normal`, `Fast`), pitch control, and voice picker.
-- **English & Tamil Voice Support** — Automatic voice detection with graceful fallback and clear instructions if a Tamil voice is not yet downloaded on the iPad.
-- **Visual Sentence Builder** — Combine core words, phrases, favourites, and custom cards (e.g. `I + Want + Water`), reorder tokens left/right, remove tokens, apply quick starters, and speak/replay/clear.
+- **Worldwide Language Support (`AVSpeechSynthesisVoice`)** — Dynamically discovers every language and voice installed on the user's iPad or iPhone (no longer restricted to English and Tamil). Built-in communication card phrases are translated in **English** and **Tamil**, while other installed languages use their native system voice for **Type & Speak** and custom cards. Displays an honest notice and installation steps whenever a language or voice is not yet downloaded on the device.
+- **Multiple Voice Options & Per-Voice Preview** — Browse all installed voices for the selected language, filter by **All / Female / Male** (when gender metadata is provided by Apple), view voice quality (`Standard`, `Enhanced`, `Premium`), adjust **Speech Speed** (`Slow`, `Clear`, `Normal`, `Fast`) and **Voice Pitch** (`Low`, `Normal`, `High` slider via `pitchMultiplier`), tap **Preview** next to any voice before selecting it, and save preferences per language offline.
+- **Type & Speak (Custom Unicode Text)** — Dedicated tab with a large text input box, **Speak**, **Stop**, and **Replay** buttons, full Unicode support (Tamil, Hindi, Arabic, Chinese, Japanese, Korean, Latin, etc.), inline language/voice switcher, and saved offline recent typed phrases.
+- **8 Communication Categories & 48 Exact-Match Phrases** — *Water*, *Food*, *Restroom*, *Help*, *Pain*, *Emotions*, *Rest*, and *Daily Needs* (6 cards per category). Every built-in card speaks **exactly** the phrase displayed on it (including natural, respectful phrasing such as *"Please feed me"*).
+- **Local Realistic Photo Assets (`Assets.xcassets`)** — Bundled offline JPEG photos (`512×512`) inside `SuperVoice.swiftpm/Assets.xcassets/` for core cards across *Water*, *Food*, *Restroom*, and *Help*, with seamless offline vector artwork fallback for any card that does not yet have a photo asset. Adding more `<card_id>.imageset` folders requires zero code changes.
+- **Visual Sentence Builder** — Combine core words, phrases, favourites, and custom cards, reorder left/right, remove tokens, apply quick starter templates, and speak/replay/clear.
 - **Custom Communication Cards & Photos** — Create, edit, and delete custom cards with optional Tamil text, 14 built-in vector illustrations, or local photos imported via `PhotosUI` (`PhotosPicker`).
-- **Offline Local Storage** — Custom cards, favourites, recent history, settings, and imported photos persist locally using `UserDefaults` (JSON) and `Documents/SuperVoiceCardPhotos/`. Zero internet required, zero accounts, zero paid APIs.
-- **Accessibility** — Large touch targets, VoiceOver labels/hints, adjustable text size (`Standard`, `Large`, `Extra Large`), High Contrast Card Borders toggle, Reduce Motion support, and non-color-only visual cues.
+- **App-Wide Text Size Settings** — Four clear, saved text sizes (**Small**, **Medium**, **Large**, **Extra Large**) applied consistently across cards, headings, buttons, labels, and navigation chrome, with a live preview in Settings.
+- **Accessibility & Offline Privacy** — Touch-friendly controls, VoiceOver labels/hints, visible speaking feedback with active voice name, High Contrast Card Borders toggle, Reduce Motion support, and 100% local on-device storage (`UserDefaults` + `Documents/SuperVoiceCardPhotos/`). No paid APIs, no internet required for core features.
 
 ---
 
@@ -27,79 +27,57 @@ SUPER-VOICE-FULL/
 ├── README.md
 ├── .gitignore
 └── SuperVoice.swiftpm/
-    ├── Package.swift                           # Swift Playgrounds App package manifest
+    ├── Package.swift                           # Swift Playgrounds App package manifest (iOS 16+)
     ├── MyApp.swift                             # @main app entry point
-    ├── ContentView.swift                       # Root shell, floating dock, speaking banner & emergency modal
+    ├── ContentView.swift                       # Root shell, 5-tab floating dock, speaking banner & emergency modal
+    ├── Assets.xcassets/                        # Bundled offline realistic JPEG card images (13 imagesets, ~477 KB)
     ├── Theme/
     │   └── SVTheme.swift                       # Adaptive palette, gradients, accessibility borders, haptics
     ├── Models/
-    │   ├── SVModels.swift                      # Data models (Language, Category, Card, Token, Settings)
-    │   └── SVDefaultData.swift                 # 8 categories, 48 bilingual phrases, 24 core sentence words
+    │   ├── SVModels.swift                      # Worldwide SVLanguage, SVTextScale (4 sizes), cards, settings
+    │   └── SVDefaultData.swift                 # 8 categories, 48 exact-match phrases, 24 core builder words
     ├── Services/
-    │   ├── SpeechService.swift                 # AVSpeechSynthesizer engine (EN/TA, speed, pitch, replay/stop)
-    │   └── AppStore.swift                      # Offline persistence & local photo storage
+    │   ├── SpeechService.swift                 # Worldwide AVSpeechSynthesizer engine (voices, gender, preview, pitch)
+    │   └── AppStore.swift                      # Offline persistence, typed history & local photo storage
     ├── Components/
-    │   ├── CategoryIllustrationView.swift      # Brand logo + 14 custom SwiftUI vector illustrations
-    │   ├── SpeakingBannerView.swift            # Live animated speech bar (Replay / Stop / Dismiss)
-    │   └── CardViewComponents.swift            # Reusable cards, quick phrases, language pill & Emergency sheet
+    │   ├── CategoryIllustrationView.swift      # Brand logo, CardArtworkView (local photo/asset/vector) & 14 vectors
+    │   ├── SpeakingBannerView.swift            # Live animated speech bar (voice name, Replay / Stop / Dismiss)
+    │   └── CardViewComponents.swift            # Language pill, VoiceUnavailableNoticeCard, cards & Emergency sheet
     └── Views/
-        ├── HomeView.swift                      # Main home dashboard
+        ├── HomeView.swift                      # Main dashboard with quick actions (Builder, Type & Speak, Custom)
         ├── CategoryDetailView.swift            # Communication cards browser & search
         ├── SentenceBuilderView.swift           # Visual sentence builder
+        ├── TypeAndSpeakView.swift              # Custom Unicode text-to-speech screen
+        ├── LanguagePickerSheet.swift           # Searchable worldwide language & installed-voice status picker
         ├── CustomCardsView.swift               # Custom cards CRUD, PhotosPicker & favourites studio
-        └── SettingsView.swift                  # Language, speech speed, voices, accessibility & reset
+        └── SettingsView.swift                  # Worldwide language, voice preview list, speed/pitch, text size & reset
 ```
+
+---
+
+## Realistic Photo Assets Status
+
+Currently **13 realistic offline photos** are generated and bundled in `SuperVoice.swiftpm/Assets.xcassets/`:
+- **Water:** `water_2` (thirsty), `water_3` (cold water with ice), `water_4` (warm water), `water_5` (pouring drinking water — also used for `water_1` and the Water category icon)
+- **Food:** `food_2` (meal plate), `food_4` (please feed me), `food_5` (food is too hot)
+- **Restroom:** `restroom_1` (accessible restroom door), `restroom_2` (help me to the restroom), `restroom_3` (wash my hands)
+- **Help:** `help_1` (asking for assistance), `help_2` (come here quickly), `help_3` (call my family)
+
+The remaining 34 unique card IDs fall back gracefully to clean offline vector illustrations so there are no blank or broken cards. To replace any remaining card with a real photograph, drop a square JPEG into `Assets.xcassets/<card_id>.imageset/` with a matching `Contents.json` — `CardArtworkView` will automatically display it offline.
 
 ---
 
 ## How to Open on iPad in Apple Swift Playgrounds
 
-### Requirements
-- iPad running **iPadOS 16.0 or later**
-- **Apple Swift Playgrounds 4.3 or later** (free from the App Store)
+1. Copy or extract `SUPER-VOICE-FULL` onto your iPad (Files / iCloud Drive / OneDrive / GitHub ZIP).
+2. Tap **`SuperVoice.swiftpm`** to open directly in **Apple Swift Playgrounds 4.3+** (iPadOS 16.0+).
+3. Tap **Play** to run **SUPER VOICE**.
 
-### Option A — Transfer via Files / iCloud Drive / OneDrive / ZIP
-1. Compress the `SUPER-VOICE-FULL` folder into a `.zip` file (or copy the `SuperVoice.swiftpm` folder directly to iCloud Drive / OneDrive).
-2. On your iPad, open the **Files** app and extract the ZIP if compressed.
-3. Locate `SuperVoice.swiftpm` inside `SUPER-VOICE-FULL`.
-4. Tap **`SuperVoice.swiftpm`** — it opens directly in **Apple Swift Playgrounds** as a complete App project.
-5. Tap the **Play** button (bottom-right) to run **SUPER VOICE**.
-
-### Option B — Transfer via GitHub
-1. Upload `SUPER-VOICE-FULL` to your GitHub repository.
-2. On your iPad, open the repository in Safari, tap **Code → Download ZIP**.
-3. Open the downloaded ZIP in the **Files** app and unzip it.
-4. Tap `SuperVoice.swiftpm` inside `SUPER-VOICE-FULL` to open in Swift Playgrounds.
-
-> **Note:** On Windows, Swift Playgrounds files are plain folders ending in `.swiftpm`. On iPadOS/macOS, the system automatically treats `SuperVoice.swiftpm` as a single Swift Playgrounds App package bundle.
+To install additional free Apple voices offline:
+**iPad Settings → Accessibility → Spoken Content → Voices → [Language]** → download a voice → return to **SUPER VOICE → Settings → Refresh Voices**.
 
 ---
 
-## Enabling Natural Tamil Speech on iPad
+## Verification Note
 
-SUPER VOICE uses Apple's native on-device `AVSpeechSynthesizer` (no paid APIs or internet needed at runtime). Voice availability depends on which voices are installed on your iPad:
-
-1. Open iPad **Settings**
-2. Go to **Accessibility → Spoken Content → Voices**
-3. Select **Tamil**
-4. Download a Tamil voice (Enhanced/Premium if available)
-5. Return to **SUPER VOICE → Settings → Refresh Voices** (circular arrow icon)
-
-If no Tamil voice is downloaded yet, SUPER VOICE displays a helpful notice and safely falls back without crashing.
-
----
-
-## Important Note About Verification
-
-This project was authored and statically audited on Windows, where Apple's `swiftc`/Xcode compiler is unavailable. **Compilation has not been executed on iOS/iPadOS yet** — please open `SuperVoice.swiftpm` in Apple Swift Playgrounds on your iPad and run it to verify the live build and test speech, PhotosPicker, and layout.
-
----
-
-## Technical Stack
-
-- **Language:** Swift 5.8+ (Swift 6 strict-concurrency friendly `@MainActor` services & `nonisolated` delegates)
-- **UI Framework:** SwiftUI (iOS 16+)
-- **Speech:** `AVFoundation` (`AVSpeechSynthesizer`, `AVAudioSession`)
-- **Photos:** `PhotosUI` (`PhotosPicker` — optional local photo selection with graceful fallback)
-- **Storage:** `UserDefaults` (JSON) + App `Documents` directory
-- **Dependencies:** None (100% Apple built-in frameworks)
+This project was upgraded and statically audited on **Windows**, where Apple's `swiftc` / Xcode compiler is unavailable. Static checks verified 0 duplicate types, 0 stale references, balanced braces/parentheses/brackets across all 18 Swift files, valid `Assets.xcassets` manifests, exact-match phrases on all 48 built-in cards, proper `.environmentObject` sheet injections, and iOS 16+ API usage. **Live compilation and runtime testing on iPadOS / Xcode have NOT been performed yet** — please build and test in Apple Swift Playgrounds or Xcode before release.

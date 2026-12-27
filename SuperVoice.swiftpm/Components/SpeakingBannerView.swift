@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MARK: - Persistent Live Speech Control Banner
-// Shows animated sound bars, the spoken sentence, Replay, Stop, and Close controls.
+// Shows animated sound bars, the spoken sentence, active voice name, Replay, Stop, and Close controls.
 
 struct SpeakingBannerView: View {
     @EnvironmentObject private var store: AppStore
@@ -12,11 +12,16 @@ struct SpeakingBannerView: View {
     @State private var wavePulse = false
 
     var body: some View {
+        let language = store.settings.language
+        let scale = store.settings.textScale
+
         HStack(spacing: 12) {
             // Animated acoustic bars or calm speaker icon
             ZStack {
                 Circle()
-                    .fill(speech.isSpeaking ? SVTheme.brandGradient : LinearGradient(colors: [SVTheme.brandIndigo.opacity(0.18), SVTheme.brandTeal.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(speech.isSpeaking
+                          ? SVTheme.brandGradient
+                          : LinearGradient(colors: [SVTheme.brandIndigo.opacity(0.18), SVTheme.brandTeal.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 42, height: 42)
 
                 if speech.isSpeaking {
@@ -25,6 +30,10 @@ struct SpeakingBannerView: View {
                         waveBar(minH: 12, maxH: 22, phase: !wavePulse)
                         waveBar(minH: 7, maxH: 16, phase: wavePulse)
                     }
+                } else if speech.statusNotice != nil && !speech.lastUsedVoiceName.isEmpty && speech.lastUsedVoiceName == "Unavailable" {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(SVTheme.warningAmber)
                 } else {
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.system(size: 17, weight: .bold))
@@ -34,24 +43,31 @@ struct SpeakingBannerView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(speech.isSpeaking
-                         ? (store.settings.language == .tamil ? "பேசுகிறது..." : "Speaking...")
-                         : (store.settings.language == .tamil ? "கடைசியாகப் பேசியது" : "Last spoken"))
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(speech.isSpeaking ? SVTheme.brandTeal : SVTheme.secondaryText(for: colorScheme))
+                    Text(statusHeader(language: language))
+                        .font(.system(size: scale.chromeScaled(11), weight: .bold, design: .rounded))
+                        .foregroundStyle(speech.isSpeaking ? SVTheme.brandTeal : (speech.lastUsedVoiceName == "Unavailable" ? SVTheme.warningAmber : SVTheme.secondaryText(for: colorScheme)))
                         .textCase(.uppercase)
+                        .lineLimit(1)
 
-                    if let notice = speech.statusNotice, !notice.isEmpty {
-                        Image(systemName: "info.circle.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(SVTheme.warningAmber)
+                    if !speech.lastUsedVoiceName.isEmpty && speech.lastUsedVoiceName != "Unavailable" {
+                        Text("· \(speech.lastUsedVoiceName)")
+                            .font(.system(size: scale.chromeScaled(10), weight: .semibold, design: .rounded))
+                            .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
+                            .lineLimit(1)
                     }
                 }
 
-                Text(speech.lastSpokenText)
-                    .font(.system(size: 14 * store.settings.textScale.shortFactor, weight: .bold, design: .rounded))
-                    .foregroundStyle(SVTheme.primaryText(for: colorScheme))
-                    .lineLimit(1)
+                if let notice = speech.statusNotice, !notice.isEmpty, speech.lastUsedVoiceName == "Unavailable" {
+                    Text(notice)
+                        .font(.system(size: scale.chromeScaled(12), weight: .semibold, design: .rounded))
+                        .foregroundStyle(SVTheme.primaryText(for: colorScheme))
+                        .lineLimit(2)
+                } else {
+                    Text(speech.lastSpokenText)
+                        .font(.system(size: scale.chromeScaled(14), weight: .bold, design: .rounded))
+                        .foregroundStyle(SVTheme.primaryText(for: colorScheme))
+                        .lineLimit(1)
+                }
             }
 
             Spacer(minLength: 4)
@@ -101,7 +117,7 @@ struct SpeakingBannerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .frame(maxWidth: 680)
+        .frame(maxWidth: 720)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(SVTheme.cardSurface(for: colorScheme))
@@ -121,6 +137,16 @@ struct SpeakingBannerView: View {
                 }
             }
         }
+    }
+
+    private func statusHeader(language: SVLanguage) -> String {
+        if speech.isSpeaking {
+            return language.isTamil ? "பேசுகிறது..." : "Speaking..."
+        }
+        if speech.lastUsedVoiceName == "Unavailable" {
+            return language.isTamil ? "குரல் இல்லை" : "Voice Unavailable"
+        }
+        return language.isTamil ? "கடைசியாகப் பேசியது" : "Last spoken"
     }
 
     private func waveBar(minH: CGFloat, maxH: CGFloat, phase: Bool) -> some View {

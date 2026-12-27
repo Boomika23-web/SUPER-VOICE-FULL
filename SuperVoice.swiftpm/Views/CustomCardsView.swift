@@ -23,8 +23,8 @@ struct CustomCardsView: View {
 
         func title(for language: SVLanguage) -> String {
             switch self {
-            case .custom: return language == .tamil ? "சுய அட்டைகள்" : "My Custom Cards"
-            case .favourites: return language == .tamil ? "விருப்பமானவை" : "Saved Favourites"
+            case .custom: return language.isTamil ? "சுய அட்டைகள்" : "My Custom Cards"
+            case .favourites: return language.isTamil ? "விருப்பமானவை" : "Saved Favourites"
             }
         }
     }
@@ -53,13 +53,13 @@ struct CustomCardsView: View {
                         // Header + Add Button
                         HStack(alignment: .center) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(language == .tamil ? "என் அட்டைகள்" : "My Cards")
-                                    .font(.system(size: 27, weight: .heavy, design: .rounded))
+                                Text(language.isTamil ? "என் அட்டைகள்" : "My Cards")
+                                    .font(.system(size: store.settings.textScale.scaled(27), weight: .heavy, design: .rounded))
                                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
-                                Text(language == .tamil
+                                Text(language.isTamil
                                      ? "தனிப்பட்ட அட்டைகள் மற்றும் விருப்ப வாக்கியங்கள்"
                                      : "Custom cards and saved favourites stored offline")
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                                    .font(.system(size: store.settings.textScale.scaled(13), weight: .medium, design: .rounded))
                                     .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                             }
 
@@ -72,8 +72,8 @@ struct CustomCardsView: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "plus")
                                         .font(.system(size: 15, weight: .heavy))
-                                    Text(language == .tamil ? "புதியது" : "New Card")
-                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    Text(language.isTamil ? "புதியது" : "New Card")
+                                        .font(.system(size: store.settings.textScale.chromeScaled(14), weight: .bold, design: .rounded))
                                 }
                                 .foregroundStyle(Color.white)
                                 .padding(.horizontal, 16)
@@ -99,7 +99,7 @@ struct CustomCardsView: View {
                                         Image(systemName: item == .custom ? "plus.square.on.square.fill" : "star.fill")
                                             .font(.system(size: 13, weight: .bold))
                                         Text("\(item.title(for: language)) (\(count))")
-                                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                                            .font(.system(size: store.settings.textScale.chromeScaled(13), weight: .bold, design: .rounded))
                                             .lineLimit(1)
                                             .minimumScaleFactor(0.8)
                                     }
@@ -127,8 +127,8 @@ struct CustomCardsView: View {
                             if store.customCards.isEmpty {
                                 emptyState(
                                     illustration: .sparkle,
-                                    title: language == .tamil ? "இன்னும் சுய அட்டைகள் இல்லை" : "Create Your First Custom Card",
-                                    subtitle: language == .tamil
+                                    title: language.isTamil ? "இன்னும் சுய அட்டைகள் இல்லை" : "Create Your First Custom Card",
+                                    subtitle: language.isTamil
                                         ? "உங்களுக்குத் தேவையான வாக்கியம், படம் அல்லது புகைப்படத்தைச் சேர்க்கவும். எல்லாம் இந்த iPad-இல் பாதுகாப்பாக சேமிக்கப்படும்."
                                         : "Add phrases for family names, favourite foods, routines, or photos from your library. Everything stays offline on your iPad.",
                                     showButton: true
@@ -145,8 +145,8 @@ struct CustomCardsView: View {
                                             Button(role: .destructive) {
                                                 cardPendingDelete = card
                                             } label: {
-                                                Label(language == .tamil ? "நீக்கு" : "Delete Card", systemImage: "trash")
-                                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                Label(language.isTamil ? "நீக்கு" : "Delete Card", systemImage: "trash")
+                                                    .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .bold, design: .rounded))
                                                     .foregroundStyle(SVTheme.emergencyStart)
                                                     .padding(.vertical, 4)
                                             }
@@ -159,8 +159,8 @@ struct CustomCardsView: View {
                             if store.favouriteCards.isEmpty {
                                 emptyState(
                                     illustration: .heart,
-                                    title: language == .tamil ? "விருப்ப அட்டைகள் இல்லை" : "No Favourites Saved Yet",
-                                    subtitle: language == .tamil
+                                    title: language.isTamil ? "விருப்ப அட்டைகள் இல்லை" : "No Favourites Saved Yet",
+                                    subtitle: language.isTamil
                                         ? "அடிக்கடி பயன்படுத்தும் அட்டைகளில் நட்சத்திரக் குறியைத் தொட்டால் அவை இங்கே தோன்றும்."
                                         : "Tap the star icon on any phrase inside a category to pin it here for quick everyday access.",
                                     showButton: false
@@ -194,22 +194,22 @@ struct CustomCardsView: View {
                 .environmentObject(store)
         }
         .alert(
-            language == .tamil ? "அட்டையை நீக்கவா?" : "Delete Custom Card?",
+            language.isTamil ? "அட்டையை நீக்கவா?" : "Delete Custom Card?",
             isPresented: Binding(
                 get: { cardPendingDelete != nil },
                 set: { if !$0 { cardPendingDelete = nil } }
             ),
             presenting: cardPendingDelete
         ) { card in
-            Button(language == .tamil ? "நீக்கு" : "Delete", role: .destructive) {
+            Button(language.isTamil ? "நீக்கு" : "Delete", role: .destructive) {
                 store.deleteCustomCard(card)
                 cardPendingDelete = nil
             }
-            Button(language == .tamil ? "ரத்து" : "Cancel", role: .cancel) {
+            Button(language.isTamil ? "ரத்து" : "Cancel", role: .cancel) {
                 cardPendingDelete = nil
             }
         } message: { card in
-            Text(language == .tamil
+            Text(language.isTamil
                  ? "\"\(card.displayTitle(for: language))\" நிரந்தரமாக நீக்கப்படும்."
                  : "\"\(card.title)\" will be permanently removed from this device.")
         }
@@ -219,11 +219,11 @@ struct CustomCardsView: View {
         VStack(spacing: 14) {
             SVIllustrationView(kind: illustration, size: 84)
             Text(title)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(.system(size: store.settings.textScale.scaled(20), weight: .bold, design: .rounded))
                 .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
             Text(subtitle)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: store.settings.textScale.scaled(14), weight: .medium, design: .rounded))
                 .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 440)
@@ -232,8 +232,8 @@ struct CustomCardsView: View {
                     SVHaptics.soft()
                     showCreateSheet = true
                 } label: {
-                    Label(store.settings.language == .tamil ? "புதிய அட்டை உருவாக்கு" : "Create Custom Card", systemImage: "plus.circle.fill")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                    Label(store.settings.language.isTamil ? "புதிய அட்டை உருவாக்கு" : "Create Custom Card", systemImage: "plus.circle.fill")
+                        .font(.system(size: store.settings.textScale.chromeScaled(15), weight: .bold, design: .rounded))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 22)
                         .padding(.vertical, 13)
@@ -296,20 +296,20 @@ struct CustomCardEditorSheet: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text(title.trimmingCharacters(in: .whitespaces).isEmpty
-                                 ? (language == .tamil ? "அட்டை முன்னோட்டம்" : "Card Preview")
+                                 ? (language.isTamil ? "அட்டை முன்னோட்டம்" : "Card Preview")
                                  : title)
-                                .font(.system(size: 19, weight: .bold, design: .rounded))
+                                .font(.system(size: store.settings.textScale.scaled(19), weight: .bold, design: .rounded))
                                 .foregroundStyle(SVTheme.primaryText(for: colorScheme))
 
                             Text(spokenSentence.trimmingCharacters(in: .whitespaces).isEmpty
                                  ? (title.isEmpty ? "Spoken phrase appears here" : title)
                                  : spokenSentence)
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.system(size: store.settings.textScale.scaled(13), weight: .medium, design: .rounded))
                                 .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                                 .lineLimit(2)
 
                             Text(SVDefaultData.category(for: category).displayTitle(for: language))
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .font(.system(size: store.settings.textScale.chromeScaled(11), weight: .bold, design: .rounded))
                                 .foregroundStyle(SVDefaultData.category(for: category).accentColor)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -318,28 +318,28 @@ struct CustomCardEditorSheet: View {
                     }
                     .padding(.vertical, 6)
                 } header: {
-                    Text(language == .tamil ? "முன்னோட்டம்" : "Preview")
+                    Text(language.isTamil ? "முன்னோட்டம்" : "Preview")
                 }
 
                 // Phrase Inputs
                 Section {
-                    TextField(language == .tamil ? "ஆங்கில அட்டைத் தலைப்பு (எ.கா. I want tea)" : "Card label (e.g. I want tea)", text: $title)
-                    TextField(language == .tamil ? "பேசும் வாக்கியம் (விருப்பமானது)" : "Full spoken sentence (optional)", text: $spokenSentence)
-                    Picker(language == .tamil ? "பிரிவு" : "Category", selection: $category) {
+                    TextField(language.isTamil ? "ஆங்கில அட்டைத் தலைப்பு (எ.கா. I want tea)" : "Card label (e.g. I want tea)", text: $title)
+                    TextField(language.isTamil ? "பேசும் வாக்கியம் (காலியாக இருந்தால் தலைப்பே பேசப்படும்)" : "Spoken text (leave empty to match label exactly)", text: $spokenSentence)
+                    Picker(language.isTamil ? "பிரிவு" : "Category", selection: $category) {
                         ForEach(SVDefaultData.categories) { cat in
                             Text(cat.displayTitle(for: language)).tag(cat.id)
                         }
                     }
                 } header: {
-                    Text(language == .tamil ? "ஆங்கிலம் & பிரிவு" : "English Phrase & Category")
+                    Text(language.isTamil ? "ஆங்கிலம் & பிரிவு" : "English Phrase & Category")
                 }
 
                 // Optional Tamil Text
                 Section {
-                    TextField(language == .tamil ? "தமிழ் தலைப்பு (எ.கா. தேநீர் வேண்டும்)" : "Tamil label (optional)", text: $tamilTitle)
-                    TextField(language == .tamil ? "தமிழில் பேசும் வாக்கியம் (விருப்பமானது)" : "Tamil spoken sentence (optional)", text: $tamilSentence)
+                    TextField(language.isTamil ? "தமிழ் தலைப்பு (எ.கா. தேநீர் வேண்டும்)" : "Tamil label (optional)", text: $tamilTitle)
+                    TextField(language.isTamil ? "தமிழில் பேசும் வாக்கியம் (விருப்பமானது)" : "Tamil spoken sentence (optional)", text: $tamilSentence)
                 } header: {
-                    Text(language == .tamil ? "தமிழ் (விருப்பமானது)" : "Tamil Translation (Optional)")
+                    Text(language.isTamil ? "தமிழ் (விருப்பமானது)" : "Tamil Translation (Optional)")
                 }
 
                 // Picture Selection: Local Photo OR Custom Vector Artwork
@@ -349,8 +349,8 @@ struct CustomCardEditorSheet: View {
                         HStack(spacing: 10) {
                             Image(systemName: "photo.on.rectangle.angled")
                                 .foregroundStyle(SVTheme.brandIndigo)
-                            Text(language == .tamil ? "iPad படத்தொகுப்பிலிருந்து தேர்வு செய்" : "Choose a Local Photo")
-                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            Text(language.isTamil ? "iPad படத்தொகுப்பிலிருந்து தேர்வு செய்" : "Choose a Local Photo")
+                                .font(.system(size: store.settings.textScale.scaled(15), weight: .semibold, design: .rounded))
                         }
                     }
                     #endif
@@ -360,7 +360,7 @@ struct CustomCardEditorSheet: View {
                             newPhotoData = nil
                             removeExistingPhoto = true
                         } label: {
-                            Label(language == .tamil ? "புகைப்படத்தை நீக்கி படத்தைக் காட்டு" : "Remove Photo & Use Illustration", systemImage: "xmark.circle")
+                            Label(language.isTamil ? "புகைப்படத்தை நீக்கி படத்தைக் காட்டு" : "Remove Photo & Use Illustration", systemImage: "xmark.circle")
                         }
                     }
 
@@ -376,7 +376,7 @@ struct CustomCardEditorSheet: View {
                                 VStack(spacing: 4) {
                                     SVIllustrationView(kind: kind, size: 42)
                                     Text(kind.displayName(for: language))
-                                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                        .font(.system(size: store.settings.textScale.chromeScaled(10), weight: .semibold, design: .rounded))
                                         .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                                         .lineLimit(1)
                                 }
@@ -396,21 +396,21 @@ struct CustomCardEditorSheet: View {
                     }
                     .padding(.vertical, 6)
                 } header: {
-                    Text(language == .tamil ? "படம் அல்லது புகைப்படம்" : "Illustration or Local Photo")
+                    Text(language.isTamil ? "படம் அல்லது புகைப்படம்" : "Illustration or Local Photo")
                 }
             }
             .navigationTitle(isEditing
-                             ? (language == .tamil ? "அட்டையைத் திருத்து" : "Edit Custom Card")
-                             : (language == .tamil ? "புதிய அட்டை" : "New Custom Card"))
+                             ? (language.isTamil ? "அட்டையைத் திருத்து" : "Edit Custom Card")
+                             : (language.isTamil ? "புதிய அட்டை" : "New Custom Card"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(language == .tamil ? "ரத்து" : "Cancel") {
+                    Button(language.isTamil ? "ரத்து" : "Cancel") {
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(language == .tamil ? "சேமி" : "Save") {
+                    Button(language.isTamil ? "சேமி" : "Save") {
                         SVHaptics.success()
                         store.saveCustomCard(
                             existingID: cardToEdit?.id,

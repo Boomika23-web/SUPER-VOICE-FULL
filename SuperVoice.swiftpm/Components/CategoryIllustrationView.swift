@@ -358,11 +358,12 @@ struct SuperVoiceLogoView: View {
     }
 }
 
-// MARK: - Smart Card Artwork (Local Photo OR Vector Illustration)
+// MARK: - Smart Card Artwork (Local User Photo → Bundled Realistic Photo → Vector Fallback)
 struct CardArtworkView: View {
     @EnvironmentObject private var store: AppStore
 
     let illustration: SVIllustrationKind
+    var imageAssetName: String? = nil
     let localPhotoFilename: String?
     var size: CGFloat = 64
     var cornerRadius: CGFloat = 16
@@ -381,6 +382,18 @@ struct CardArtworkView: View {
                         .stroke(Color.white.opacity(0.45), lineWidth: 1)
                 )
                 .accessibilityHidden(true)
+        } else if let assetName = imageAssetName,
+                  let bundledImage = makeBundledImage(named: assetName) {
+            bundledImage
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .stroke(Color.white.opacity(0.35), lineWidth: 1)
+                )
+                .accessibilityHidden(true)
         } else {
             SVIllustrationView(kind: illustration, size: size)
         }
@@ -389,6 +402,15 @@ struct CardArtworkView: View {
     private func makeImage(from data: Data) -> Image? {
         #if canImport(UIKit)
         guard let uiImage = UIImage(data: data) else { return nil }
+        return Image(uiImage: uiImage)
+        #else
+        return nil
+        #endif
+    }
+
+    private func makeBundledImage(named name: String) -> Image? {
+        #if canImport(UIKit)
+        guard let uiImage = UIImage(named: name) else { return nil }
         return Image(uiImage: uiImage)
         #else
         return nil

@@ -12,6 +12,7 @@ struct HomeView: View {
 
     let onOpenEmergency: () -> Void
     let onJumpToBuilder: () -> Void
+    let onJumpToTypeSpeak: () -> Void
     let onJumpToCustom: () -> Void
 
     @State private var pulseEmergency = false
@@ -84,7 +85,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text("SUPER VOICE")
-                        .font(.system(size: isCompact ? 20 : 25, weight: .heavy, design: .rounded))
+                        .font(.system(size: store.settings.textScale.chromeScaled(isCompact ? 20 : 25), weight: .heavy, design: .rounded))
                         .tracking(0.4)
                         .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                         .lineLimit(1)
@@ -95,8 +96,8 @@ struct HomeView: View {
                     }
                 }
 
-                Text(language == .tamil ? "பட அடிப்படையிலான குரல்" : "Picture-Based Communication")
-                    .font(.system(size: isCompact ? 12 : 14, weight: .medium, design: .rounded))
+                Text(language.isTamil ? "பட அடிப்படையிலான குரல்" : "Picture-Based Communication")
+                    .font(.system(size: store.settings.textScale.chromeScaled(isCompact ? 12 : 14), weight: .medium, design: .rounded))
                     .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                     .lineLimit(1)
             }
@@ -114,8 +115,8 @@ struct HomeView: View {
             Circle()
                 .fill(SVTheme.successGreen)
                 .frame(width: 7, height: 7)
-            Text(language == .tamil ? "ஆஃப்லைன்" : "Offline")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+            Text(language.isTamil ? "ஆஃப்லைன்" : "Offline")
+                .font(.system(size: store.settings.textScale.chromeScaled(11), weight: .semibold, design: .rounded))
                 .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
         }
         .padding(.horizontal, 9)
@@ -180,12 +181,14 @@ struct HomeView: View {
     }
 
     private func heroText(language: SVLanguage) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let scale = store.settings.textScale
+
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "waveform")
                     .font(.system(size: 13, weight: .bold))
-                Text(language == .tamil ? "உங்கள் குரல் துணை" : "YOUR VOICE, READY ANYTIME")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                Text(language.isTamil ? "உங்கள் குரல் துணை" : "YOUR VOICE, READY ANYTIME")
+                    .font(.system(size: scale.chromeScaled(11), weight: .bold, design: .rounded))
                     .tracking(0.8)
             }
             .foregroundStyle(Color.white.opacity(0.92))
@@ -193,38 +196,48 @@ struct HomeView: View {
             .padding(.vertical, 5)
             .background(Capsule().fill(Color.white.opacity(0.16)))
 
-            Text(language == .tamil
+            Text(language.isTamil
                  ? "இன்று நீங்கள் என்ன\nசொல்ல விரும்புகிறீர்கள்?"
                  : "What would you like\nto say right now?")
-                .font(.system(size: 27 * store.settings.textScale.shortFactor, weight: .bold, design: .rounded))
+                .font(.system(size: scale.scaled(27), weight: .bold, design: .rounded))
                 .foregroundStyle(Color.white)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(language == .tamil
+            Text(language.isTamil
                  ? "படத்தைத் தொட்டால் உங்கள் செய்தி உடனே குரலாகப் பேசப்படும்."
-                 : "Tap any picture below to speak your needs clearly — no typing needed.")
-                .font(.system(size: 15, weight: .medium, design: .rounded))
+                 : "Tap any picture below to speak your needs clearly — or type any sentence.")
+                .font(.system(size: scale.scaled(15), weight: .medium, design: .rounded))
                 .foregroundStyle(Color.white.opacity(0.90))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480, alignment: .leading)
 
-            HStack(spacing: 8) {
-                Button {
-                    SVHaptics.soft()
-                    onJumpToBuilder()
-                } label: {
-                    heroActionChip(icon: "text.bubble.fill", text: language == .tamil ? "வாக்கியம் உருவாக்கு" : "Build Sentence")
-                }
-                .buttonStyle(SVPressableCardStyle(scale: 0.94))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button {
+                        SVHaptics.soft()
+                        onJumpToBuilder()
+                    } label: {
+                        heroActionChip(icon: "text.bubble.fill", text: language.isTamil ? "வாக்கியம் உருவாக்கு" : "Build Sentence")
+                    }
+                    .buttonStyle(SVPressableCardStyle(scale: 0.94))
 
-                Button {
-                    SVHaptics.soft()
-                    onJumpToCustom()
-                } label: {
-                    heroActionChip(icon: "plus.circle.fill", text: language == .tamil ? "சுய அட்டை" : "Add Custom Card")
+                    Button {
+                        SVHaptics.soft()
+                        onJumpToTypeSpeak()
+                    } label: {
+                        heroActionChip(icon: "keyboard.fill", text: language.isTamil ? "தட்டச்சு & பேசு" : "Type & Speak")
+                    }
+                    .buttonStyle(SVPressableCardStyle(scale: 0.94))
+
+                    Button {
+                        SVHaptics.soft()
+                        onJumpToCustom()
+                    } label: {
+                        heroActionChip(icon: "plus.circle.fill", text: language.isTamil ? "சுய அட்டை" : "Add Custom Card")
+                    }
+                    .buttonStyle(SVPressableCardStyle(scale: 0.94))
                 }
-                .buttonStyle(SVPressableCardStyle(scale: 0.94))
             }
             .padding(.top, 2)
         }
@@ -235,12 +248,12 @@ struct HomeView: View {
             Image(systemName: icon)
                 .font(.system(size: 12, weight: .bold))
             Text(text)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .bold, design: .rounded))
                 .lineLimit(1)
         }
         .foregroundStyle(Color.white)
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, 9)
         .background(Capsule().fill(Color.white.opacity(0.20)))
     }
 
@@ -269,11 +282,11 @@ struct HomeView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(language == .tamil ? "உடனடி உதவி" : "Need Help Now")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                    Text(language.isTamil ? "உடனடி உதவி" : "Need Help Now")
+                        .font(.system(size: store.settings.textScale.scaled(18), weight: .heavy, design: .rounded))
                         .foregroundStyle(Color.white)
-                    Text(language == .tamil ? "அவசர உதவிக்குத் தொடவும்" : "Tap for urgent help phrases")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    Text(language.isTamil ? "அவசர உதவிக்குத் தொடவும்" : "Tap for urgent help phrases")
+                        .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.white.opacity(0.92))
                 }
 
@@ -294,7 +307,7 @@ struct HomeView: View {
             )
         }
         .buttonStyle(SVPressableCardStyle(scale: 0.95))
-        .accessibilityLabel(language == .tamil ? "உடனடி உதவி" : "Emergency: Need Help Now")
+        .accessibilityLabel(language.isTamil ? "உடனடி உதவி" : "Emergency: Need Help Now")
         .accessibilityHint("Opens urgent help phrases that speak aloud immediately")
     }
 
@@ -304,8 +317,8 @@ struct HomeView: View {
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(language == .tamil ? "விரைவு வாக்கியங்கள்" : "Quick Phrases")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                Text(language.isTamil ? "விரைவு வாக்கியங்கள்" : "Quick Phrases")
+                    .font(.system(size: store.settings.textScale.scaled(20), weight: .bold, design: .rounded))
                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
 
                 Spacer()
@@ -313,8 +326,8 @@ struct HomeView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: 11, weight: .bold))
-                    Text(language == .tamil ? "உடனே பேசு" : "Tap to speak")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    Text(language.isTamil ? "உடனே பேசு" : "Tap to speak")
+                        .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(SVTheme.brandIndigo)
             }
@@ -338,19 +351,19 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Label(
-                    language == .tamil ? "விருப்பமானவை" : "Saved Favourites",
+                    language.isTamil ? "விருப்பமானவை" : "Saved Favourites",
                     systemImage: "star.fill"
                 )
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .font(.system(size: store.settings.textScale.scaled(18), weight: .bold, design: .rounded))
                 .foregroundStyle(SVTheme.primaryText(for: colorScheme))
 
                 Spacer()
 
-                Button(language == .tamil ? "அனைத்தும்" : "See all") {
+                Button(language.isTamil ? "அனைத்தும்" : "See all") {
                     SVHaptics.soft()
                     onJumpToCustom()
                 }
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(size: store.settings.textScale.chromeScaled(13), weight: .bold, design: .rounded))
                 .foregroundStyle(SVTheme.brandIndigo)
             }
 
@@ -377,21 +390,21 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(language == .tamil ? "தகவல் பிரிவுகள்" : "Communication Categories")
-                        .font(.system(size: 21, weight: .bold, design: .rounded))
+                    Text(language.isTamil ? "தகவல் பிரிவுகள்" : "Communication Categories")
+                        .font(.system(size: store.settings.textScale.scaled(21), weight: .bold, design: .rounded))
                         .foregroundStyle(SVTheme.primaryText(for: colorScheme))
 
-                    Text(language == .tamil
+                    Text(language.isTamil
                          ? "பட அட்டைகளைப் பார்க்க ஒரு பிரிவைத் திறக்கவும்"
                          : "Open any category to browse and speak phrases")
-                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .font(.system(size: store.settings.textScale.scaled(13), weight: .medium, design: .rounded))
                         .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                 }
 
                 Spacer()
 
-                Text("\(store.categories.count) \(language == .tamil ? "பிரிவுகள்" : "topics")")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                Text("\(store.categories.count) \(language.isTamil ? "பிரிவுகள்" : "topics")")
+                    .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .bold, design: .rounded))
                     .foregroundStyle(SVTheme.brandIndigo)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
@@ -419,10 +432,10 @@ struct HomeView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             Label(
-                language == .tamil ? "சமீபத்தில் பேசியவை" : "Recently Spoken",
+                language.isTamil ? "சமீபத்தில் பேசியவை" : "Recently Spoken",
                 systemImage: "clock.arrow.circlepath"
             )
-            .font(.system(size: 18, weight: .bold, design: .rounded))
+            .font(.system(size: store.settings.textScale.scaled(18), weight: .bold, design: .rounded))
             .foregroundStyle(SVTheme.primaryText(for: colorScheme))
 
             ScrollView(.horizontal, showsIndicators: false) {

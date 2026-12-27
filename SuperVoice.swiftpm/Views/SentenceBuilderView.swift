@@ -21,10 +21,10 @@ struct SentenceBuilderView: View {
 
         func label(for language: SVLanguage) -> String {
             switch self {
-            case .core: return language == .tamil ? "அடிப்படை" : "Core Words"
-            case .phrases: return language == .tamil ? "வாக்கியம்" : "Phrases"
-            case .favourites: return language == .tamil ? "விருப்பம்" : "Favourites"
-            case .custom: return language == .tamil ? "சுயம்" : "My Cards"
+            case .core: return language.isTamil ? "அடிப்படை" : "Core Words"
+            case .phrases: return language.isTamil ? "வாக்கியம்" : "Phrases"
+            case .favourites: return language.isTamil ? "விருப்பம்" : "Favourites"
+            case .custom: return language.isTamil ? "சுயம்" : "My Cards"
             }
         }
     }
@@ -51,13 +51,13 @@ struct SentenceBuilderView: View {
                         // Screen Header
                         HStack(alignment: .center) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(language == .tamil ? "வாக்கிய உருவாக்கி" : "Sentence Builder")
-                                    .font(.system(size: 27, weight: .heavy, design: .rounded))
+                                Text(language.isTamil ? "வாக்கிய உருவாக்கி" : "Sentence Builder")
+                                    .font(.system(size: store.settings.textScale.scaled(27), weight: .heavy, design: .rounded))
                                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
-                                Text(language == .tamil
+                                Text(language.isTamil
                                      ? "படங்களைத் தொட்டு உங்கள் வாக்கியத்தை உருவாக்குங்கள்"
                                      : "Tap pictures below to build and speak a sentence")
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                                    .font(.system(size: store.settings.textScale.scaled(13), weight: .medium, design: .rounded))
                                     .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                             }
 
@@ -82,8 +82,8 @@ struct SentenceBuilderView: View {
 
                         // One-tap starter templates
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(language == .tamil ? "விரைவு மாதிரிகள்" : "Quick Starters")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            Text(language.isTamil ? "விரைவு மாதிரிகள்" : "Quick Starters")
+                                .font(.system(size: store.settings.textScale.scaled(14), weight: .bold, design: .rounded))
                                 .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -98,8 +98,8 @@ struct SentenceBuilderView: View {
                                             HStack(spacing: 6) {
                                                 Image(systemName: "sparkles")
                                                     .font(.system(size: 11, weight: .bold))
-                                                Text(language == .tamil ? template.tamilTitle : template.title)
-                                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                                Text(language.isTamil ? template.tamilTitle : template.title)
+                                                    .font(.system(size: store.settings.textScale.chromeScaled(13), weight: .bold, design: .rounded))
                                             }
                                             .foregroundStyle(SVTheme.brandIndigo)
                                             .padding(.horizontal, 14)
@@ -127,7 +127,7 @@ struct SentenceBuilderView: View {
                                         }
                                     } label: {
                                         Text(source.label(for: language))
-                                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                                            .font(.system(size: store.settings.textScale.chromeScaled(13), weight: .bold, design: .rounded))
                                             .foregroundStyle(isActive ? Color.white : SVTheme.secondaryText(for: colorScheme))
                                             .padding(.horizontal, 16)
                                             .padding(.vertical, 10)
@@ -165,9 +165,15 @@ struct SentenceBuilderView: View {
                                                 phraseFilterCategory = cat.id
                                             } label: {
                                                 HStack(spacing: 6) {
-                                                    SVIllustrationView(kind: cat.illustration, size: 22)
+                                                    CardArtworkView(
+                                                        illustration: cat.illustration,
+                                                        imageAssetName: cat.imageAssetName,
+                                                        localPhotoFilename: nil,
+                                                        size: 24,
+                                                        cornerRadius: 6
+                                                    )
                                                     Text(cat.displayTitle(for: language))
-                                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                        .font(.system(size: store.settings.textScale.chromeScaled(12), weight: .bold, design: .rounded))
                                                 }
                                                 .foregroundStyle(isSelected ? Color.white : SVTheme.primaryText(for: colorScheme))
                                                 .padding(.horizontal, 12)
@@ -195,8 +201,8 @@ struct SentenceBuilderView: View {
                         case .favourites:
                             if store.favouriteCards.isEmpty {
                                 emptyPickerNotice(
-                                    title: language == .tamil ? "விருப்ப அட்டைகள் இல்லை" : "No Favourites Saved Yet",
-                                    subtitle: language == .tamil ? "எந்த அட்டையிலும் நட்சத்திரத்தைத் தொட்டுச் சேர்க்கவும்." : "Tap the star icon on any communication card to keep it here."
+                                    title: language.isTamil ? "விருப்ப அட்டைகள் இல்லை" : "No Favourites Saved Yet",
+                                    subtitle: language.isTamil ? "எந்த அட்டையிலும் நட்சத்திரத்தைத் தொட்டுச் சேர்க்கவும்." : "Tap the star icon on any communication card to keep it here."
                                 )
                             } else {
                                 LazyVGrid(
@@ -212,8 +218,8 @@ struct SentenceBuilderView: View {
                         case .custom:
                             if store.customCards.isEmpty {
                                 emptyPickerNotice(
-                                    title: language == .tamil ? "சுய அட்டைகள் இல்லை" : "No Custom Cards Yet",
-                                    subtitle: language == .tamil ? "My Cards தாவலில் உங்கள் சொந்த அட்டையை உருவாக்கவும்." : "Create your own cards in the My Cards tab to use them here."
+                                    title: language.isTamil ? "சுய அட்டைகள் இல்லை" : "No Custom Cards Yet",
+                                    subtitle: language.isTamil ? "My Cards தாவலில் உங்கள் சொந்த அட்டையை உருவாக்கவும்." : "Create your own cards in the My Cards tab to use them here."
                                 )
                             } else {
                                 LazyVGrid(
@@ -246,11 +252,11 @@ struct SentenceBuilderView: View {
                 HStack(spacing: 14) {
                     SVIllustrationView(kind: .speech, size: 52)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(language == .tamil ? "உங்கள் வாக்கியம் இங்கே தோன்றும்" : "Your sentence appears here")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                        Text(language.isTamil ? "உங்கள் வாக்கியம் இங்கே தோன்றும்" : "Your sentence appears here")
+                            .font(.system(size: store.settings.textScale.scaled(18), weight: .bold, design: .rounded))
                             .foregroundStyle(SVTheme.primaryText(for: colorScheme))
-                        Text(language == .tamil ? "உதாரணம்: நான் + வேண்டும் + தண்ணீர்" : "Example: I + Want + Water")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                        Text(language.isTamil ? "உதாரணம்: நான் + வேண்டும் + தண்ணீர்" : "Example: I + Want + Water")
+                            .font(.system(size: store.settings.textScale.scaled(13), weight: .medium, design: .rounded))
                             .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                     }
                     Spacer()
@@ -259,7 +265,7 @@ struct SentenceBuilderView: View {
             } else {
                 // Live sentence text preview
                 Text(assembled)
-                    .font(.system(size: 22 * store.settings.textScale.shortFactor, weight: .bold, design: .rounded))
+                    .font(.system(size: store.settings.textScale.scaled(22), weight: .bold, design: .rounded))
                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -270,13 +276,14 @@ struct SentenceBuilderView: View {
                             VStack(spacing: 6) {
                                 CardArtworkView(
                                     illustration: token.illustration,
+                                    imageAssetName: token.imageAssetName,
                                     localPhotoFilename: token.localPhotoFilename,
-                                    size: 46,
+                                    size: 50,
                                     cornerRadius: 12
                                 )
 
                                 Text(token.displayLabel(for: language))
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .font(.system(size: store.settings.textScale.scaled(13), weight: .bold, design: .rounded))
                                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                                     .lineLimit(1)
 
@@ -344,13 +351,17 @@ struct SentenceBuilderView: View {
             HStack(spacing: 10) {
                 Button {
                     SVHaptics.tap()
-                    speech.speak(text: assembled, language: language, cardID: "sentence_builder")
+                    speech.speak(
+                        text: assembled,
+                        language: language.hasBuiltInCardTranslations ? language : .english,
+                        cardID: "sentence_builder"
+                    )
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: "speaker.wave.3.fill")
                             .font(.system(size: 15, weight: .bold))
-                        Text(language == .tamil ? "பேசு" : "Speak Sentence")
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                        Text(language.isTamil ? "பேசு" : "Speak Sentence")
+                            .font(.system(size: store.settings.textScale.scaled(15), weight: .bold, design: .rounded))
                     }
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 18)
@@ -369,7 +380,11 @@ struct SentenceBuilderView: View {
                     if speech.isSpeaking {
                         speech.stop()
                     } else if !assembled.isEmpty {
-                        speech.speak(text: assembled, language: language, cardID: "sentence_builder")
+                        speech.speak(
+                            text: assembled,
+                            language: language.hasBuiltInCardTranslations ? language : .english,
+                            cardID: "sentence_builder"
+                        )
                     } else {
                         speech.replay()
                     }
@@ -432,11 +447,17 @@ struct SentenceBuilderView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(cat.softTint(for: colorScheme))
-                        .frame(width: 56, height: 56)
-                    SVIllustrationView(kind: token.illustration, size: 42)
+                        .frame(width: 58, height: 58)
+                    CardArtworkView(
+                        illustration: token.illustration,
+                        imageAssetName: token.imageAssetName,
+                        localPhotoFilename: token.localPhotoFilename,
+                        size: 56,
+                        cornerRadius: 14
+                    )
                 }
                 Text(token.displayLabel(for: language))
-                    .font(.system(size: 14 * store.settings.textScale.shortFactor, weight: .bold, design: .rounded))
+                    .font(.system(size: store.settings.textScale.scaled(14), weight: .bold, design: .rounded))
                     .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -470,24 +491,25 @@ struct SentenceBuilderView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(cat.softTint(for: colorScheme))
-                        .frame(width: 48, height: 48)
+                        .frame(width: 52, height: 52)
                     CardArtworkView(
                         illustration: card.illustration,
+                        imageAssetName: card.imageAssetName,
                         localPhotoFilename: card.localPhotoFilename,
-                        size: card.localPhotoFilename == nil ? 36 : 48,
+                        size: 52,
                         cornerRadius: 14
                     )
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.displayTitle(for: language))
-                        .font(.system(size: 14 * store.settings.textScale.shortFactor, weight: .bold, design: .rounded))
+                        .font(.system(size: store.settings.textScale.scaled(14), weight: .bold, design: .rounded))
                         .foregroundStyle(SVTheme.primaryText(for: colorScheme))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
 
-                    Label(language == .tamil ? "சேர்" : "Add", systemImage: "plus.circle.fill")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                    Label(language.isTamil ? "சேர்" : "Add", systemImage: "plus.circle.fill")
+                        .font(.system(size: store.settings.textScale.chromeScaled(11), weight: .bold, design: .rounded))
                         .foregroundStyle(cat.accentColor)
                 }
 
@@ -509,10 +531,10 @@ struct SentenceBuilderView: View {
         VStack(spacing: 10) {
             SVIllustrationView(kind: .sparkle, size: 60)
             Text(title)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.system(size: store.settings.textScale.scaled(17), weight: .bold, design: .rounded))
                 .foregroundStyle(SVTheme.primaryText(for: colorScheme))
             Text(subtitle)
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: store.settings.textScale.scaled(13), weight: .medium, design: .rounded))
                 .foregroundStyle(SVTheme.secondaryText(for: colorScheme))
                 .multilineTextAlignment(.center)
         }

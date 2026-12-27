@@ -5,23 +5,26 @@ import UIKit
 #endif
 
 // MARK: - Central Offline Application Store
-// Persists custom cards, favourites, recent phrases, settings, and imported local photos
-// completely offline using UserDefaults JSON and the app's Documents directory.
+// Persists custom cards, favourites, recent phrases, typed history, settings,
+// and imported local photos completely offline using UserDefaults JSON & Documents directory.
 
 @MainActor
 final class AppStore: ObservableObject {
     @Published var customCards: [CommunicationCard] = []
     @Published var favouriteIDs: Set<String> = []
     @Published var recentCardIDs: [String] = []
+    @Published var typedHistory: [String] = []
     @Published var sentenceTokens: [SentenceToken] = []
     @Published var settings: SVAppSettings = SVAppSettings()
 
     private let customCardsKey = "sv_custom_cards_v1"
     private let favouritesKey = "sv_favourite_ids_v1"
     private let recentsKey = "sv_recent_ids_v1"
+    private let typedHistoryKey = "sv_typed_history_v1"
     private let settingsKey = "sv_settings_v1"
     private let defaults = UserDefaults.standard
     private let maxRecentCount = 8
+    private let maxTypedHistoryCount = 15
 
     init() {
         loadAll()
@@ -86,6 +89,28 @@ final class AppStore: ObservableObject {
         saveRecents()
     }
 
+    // MARK: - Type & Speak History (Unicode-Safe Offline Persistence)
+    func recordTypedPhrase(_ text: String) {
+        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { return }
+        typedHistory.removeAll(where: { $0 == cleaned })
+        typedHistory.insert(cleaned, at: 0)
+        if typedHistory.count > maxTypedHistoryCount {
+            typedHistory = Array(typedHistory.prefix(maxTypedHistoryCount))
+        }
+        saveTypedHistory()
+    }
+
+    func removeTypedPhrase(_ text: String) {
+        typedHistory.removeAll(where: { $0 == text })
+        saveTypedHistory()
+    }
+
+    func clearTypedHistory() {
+        typedHistory.removeAll()
+        saveTypedHistory()
+    }
+
     // MARK: - Custom Cards CRUD
     func saveCustomCard(
         existingID: String?,
@@ -101,6 +126,7 @@ final class AppStore: ObservableObject {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else { return }
 
+        // Keep displayed text and spoken text identical unless the user explicitly types a different sentence.
         let finalSentence = spokenSentence.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? trimmedTitle
             : spokenSentence.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -139,6 +165,7 @@ final class AppStore: ObservableObject {
                 spokenSentence: finalSentence,
                 tamilSentence: finalTamilSentence,
                 illustration: illustration,
+                imageAssetName: nil,
                 localPhotoFilename: photoFile,
                 isCustom: true
             )
@@ -171,6 +198,7 @@ final class AppStore: ObservableObject {
             tamilWord: token.tamilWord,
             illustration: token.illustration,
             category: token.category,
+            imageAssetName: token.imageAssetName,
             localPhotoFilename: token.localPhotoFilename
         )
         sentenceTokens.append(copy)
@@ -184,6 +212,7 @@ final class AppStore: ObservableObject {
             tamilWord: card.tamilSentence,
             illustration: card.illustration,
             category: card.category,
+            imageAssetName: card.imageAssetName,
             localPhotoFilename: card.localPhotoFilename
         )
         sentenceTokens.append(token)
@@ -201,6 +230,7 @@ final class AppStore: ObservableObject {
                 tamilWord: token.tamilWord,
                 illustration: token.illustration,
                 category: token.category,
+                imageAssetName: token.imageAssetName,
                 localPhotoFilename: token.localPhotoFilename
             )
         }
@@ -234,12 +264,17 @@ final class AppStore: ObservableObject {
         if let last = joined.last, ".!?".contains(last) {
             return joined
         }
-        return joined + "."
+        return joined
     }
 
     // MARK: - Settings
     func updateLanguage(_ language: SVLanguage) {
         settings.language = language
+        saveSettings()
+    }
+
+    func updateSelectedVoice(_ voiceID: String, for languageCode: String) {
+        settings.setSelectedVoiceID(voiceID, for: languageCode)
         saveSettings()
     }
 
@@ -321,6 +356,10 @@ final class AppStore: ObservableObject {
            let decoded = try? JSONDecoder().decode([String].self, from: data) {
             recentCardIDs = decoded
         }
+        if let data = defaults.data(forKey: typedHistoryKey),
+           let decoded = try? JSONDecoder().decode([String].self, from: data) {
+            typedHistory = decoded
+        }
         if let data = defaults.data(forKey: settingsKey),
            let decoded = try? JSONDecoder().decode(SVAppSettings.self, from: data) {
             settings = decoded
@@ -342,6 +381,12 @@ final class AppStore: ObservableObject {
     private func saveRecents() {
         if let data = try? JSONEncoder().encode(recentCardIDs) {
             defaults.set(data, forKey: recentsKey)
+        }
+    }
+
+    private func saveTypedHistory() {
+        if let data = try? JSONEncoder().encode(typedHistory) {
+            defaults.set(data, forKey: typedHistoryKey)
         }
     }
 }
